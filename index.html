@@ -376,6 +376,7 @@ var ARTIFACTS = [
     type: 'Web app (in progress)',
     tools: 'Claude Code, React, TypeScript, Supabase, Claude API',
     date: 'In progress',
+    github: 'https://github.com/TravisVinay/PetTrack',
     summary: 'A shared pet-care tracker for households: one-tap logs for feeding, walks and baths, medication schedules, vet appointments, and a symptom checker that tells you how urgently your pet needs a vet.',
     what: 'PetTrack is my five-week moonshot project. Everyone who looks after a pet (roommates, family, a pet sitter) shares one household, so when someone taps "Fed", everyone else sees it right away. A Today view shows what has been done and what is left, and each pet has its medications, doses, vet appointments and history. The "Something\'s wrong" feature starts with a plain-code check for emergency signs, such as trouble breathing or a cat straining to pee, and goes straight to a "call your vet now" screen. For everything else, the Claude API suggests possible causes and an urgency level, always leaning toward caution.',
     how: 'I am building it with Claude Code as an installable web app using React, TypeScript and Supabase for accounts, the database and live sync, deployed on Vercel. The project is planned as 25 tasks across five weeks, each a file with a goal and a "done when" checklist, and I work through them with custom slash commands: /next-task picks up the next ready task, and /finish-task runs the tests, marks it done and commits. Real pet-owning households will test it in week 4.'
