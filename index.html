@@ -369,8 +369,17 @@ var ARTIFACTS = [
     how: 'We built it in 10 days (October 29 to November 7, 2026) as a team of three, with a lead for the platform and data, one person on the AI grading, and me on the frontend. My tasks covered every screen: the app shell and sign-in pages, the notes library and upload, the practice session, the feedback display, the concept map, the mastery logic, and a final accessibility pass. Work was tracked as GitHub issues against a shared plan and API contract, and we used Claude Code throughout. The launch button shows the issues I completed.',
     learned: 'This was my first time working through a project as a team with Claude, using GitHub to hold it together: each task was an issue, each change was a pull request, and automated checks had to pass before anything merged. My part was mostly managing the frontend track and verifying checks, which meant keeping my screens in line with the shared plan and API contract, reviewing what Claude produced, and making sure the tests and checks actually passed before a task was closed. I learned that on a team, the process matters as much as the code: clear issues, small pull requests and passing checks are what let three people and Claude work on one app at the same time without breaking each other\'s work.'
   },
-  { id: '05', title: 'Awaiting Data', status: 'pending', type: 'To be added', tools: 'To be added', date: 'Pending',
-    summary: 'Reserved for a future project. Details will appear here once it is complete.' }
+  {
+    id: '05',
+    title: 'PetTrack',
+    status: 'pending',
+    type: 'Web app (in progress)',
+    tools: 'Claude Code, React, TypeScript, Supabase, Claude API',
+    date: 'In progress',
+    summary: 'A shared pet-care tracker for households: one-tap logs for feeding, walks and baths, medication schedules, vet appointments, and a symptom checker that tells you how urgently your pet needs a vet.',
+    what: 'PetTrack is my five-week moonshot project. Everyone who looks after a pet (roommates, family, a pet sitter) shares one household, so when someone taps "Fed", everyone else sees it right away. A Today view shows what has been done and what is left, and each pet has its medications, doses, vet appointments and history. The "Something\'s wrong" feature starts with a plain-code check for emergency signs, such as trouble breathing or a cat straining to pee, and goes straight to a "call your vet now" screen. For everything else, the Claude API suggests possible causes and an urgency level, always leaning toward caution.',
+    how: 'I am building it with Claude Code as an installable web app using React, TypeScript and Supabase for accounts, the database and live sync, deployed on Vercel. The project is planned as 25 tasks across five weeks, each a file with a goal and a "done when" checklist, and I work through them with custom slash commands: /next-task picks up the next ready task, and /finish-task runs the tests, marks it done and commits. Real pet-owning households will test it in week 4.'
+  }
 ];
 
 (function () {
