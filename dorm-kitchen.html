@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dorm Kitchen</title>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style>
+.back-bar{box-sizing:border-box;height:36px;display:flex;align-items:center;padding:0 16px;background:#0d0907;border-bottom:1px solid #d4a548;font:14px/1 'Share Tech Mono',ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase}
+.back-bar a{color:#d4a548;text-decoration:none;padding:6px 0}
+.back-bar a:hover{color:#e6d9c3}
+.back-bar a:focus-visible{outline:2px solid #8fdc6a;outline-offset:3px}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: app shell — header with week total, tab bar, one working panel; recipes open in a sheet */
+:root {
+  --bg: #F1F4EF;
+  --surface: #FFFFFF;
+  --sunk: #E6ECE5;
+  --ink: #18241D;
+  --muted: #5A6A60;
+  --line: #D5DED6;
+  --accent: #2E6A4E;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #DCEBE2;
+  --mustard: #E4B23A;
+  --mustard-soft: #FBF0D2;
+  --danger: #B5412F;
+  --shadow: 0 1px 2px rgba(24,36,29,.06), 0 6px 20px rgba(24,36,29,.07);
+  --f-display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --f-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111713; --surface: #19211C; --sunk: #222C25; --ink: #E4ECE6; --muted: #98A89E;
+    --line: #2D3931; --accent: #6CC196; --accent-ink: #0E1A13; --accent-soft: #1F3A2C;
+    --mustard: #E4B23A; --mustard-soft: #3A3018; --danger: #E2826F;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111713; --surface: #19211C; --sunk: #222C25; --ink: #E4ECE6; --muted: #98A89E;
+  --line: #2D3931; --accent: #6CC196; --accent-ink: #0E1A13; --accent-soft: #1F3A2C;
+  --mustard: #E4B23A; --mustard-soft: #3A3018; --danger: #E2826F;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+
+/* Header */
+header.top { padding-block: 20px 8px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo { width: 42px; height: 42px; border-radius: 12px; background: var(--accent); display: grid; place-items: center; flex: none; }
+.logo svg { width: 26px; height: 26px; }
+.brand h1 { font-size: 1.9rem; font-weight: 800; line-height: 1; }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
+.stats { display: flex; gap: 8px; flex-wrap: wrap; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; display: flex; flex-direction: column; min-width: 96px; }
+.stat b { font-family: var(--f-mono); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.stat span { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.sync { font-size: .78rem; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.sync::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.sync.ok::before { background: var(--accent); }
+
+/* Tabs */
+nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+nav.tabs .wrap { display: flex; gap: 4px; overflow-x: auto; }
+.tab { border: 0; background: none; padding: 12px 14px; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--mustard); }
+.count { font-family: var(--f-mono); font-size: .72rem; background: var(--sunk); border-radius: 99px; padding: 1px 7px; color: var(--ink); }
+main { padding-block: 20px 60px; }
+.panel-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.panel-head h2 { font-size: 1.45rem; }
+.panel-head p { margin: 2px 0 0; color: var(--muted); }
+
+/* Controls */
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 8px 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: none; border-color: transparent; color: var(--muted); }
+.btn.ghost:hover { color: var(--ink); }
+.btn.danger { color: var(--danger); }
+.btn.sm { padding: 5px 10px; font-size: .85rem; border-radius: 8px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+input[type=search], input[type=text], input[type=number], select, textarea {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; min-width: 0;
+}
+textarea { width: 100%; resize: vertical; }
+.search { flex: 1 1 240px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 18px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 5px 12px; font-size: .86rem; font-weight: 500; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* Recipe cards */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 10px; text-align: left; position: relative; min-width: 0; }
+.card:hover { box-shadow: var(--shadow); }
+.card .open { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
+.card .open:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+.card h3 { font-size: 1.12rem; font-weight: 700; padding-right: 34px; }
+.meal-label { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--accent); }
+.card p.blurb { margin: 0; color: var(--muted); font-size: .9rem; }
+.facts { display: flex; gap: 12px; font-family: var(--f-mono); font-size: .8rem; color: var(--muted); flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.facts b { color: var(--ink); font-weight: 600; }
+.tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.tag { font-size: .72rem; padding: 2px 8px; border-radius: 99px; background: var(--sunk); color: var(--muted); }
+.tag.mine { background: var(--mustard-soft); color: var(--ink); }
+.heart { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; }
+.heart svg { width: 17px; height: 17px; fill: none; stroke: var(--muted); stroke-width: 2; }
+.heart[aria-pressed="true"] { background: var(--mustard-soft); border-color: var(--mustard); }
+.heart[aria-pressed="true"] svg { fill: var(--mustard); stroke: var(--mustard); }
+.empty { border: 1.5px dashed var(--line); border-radius: 14px; padding: 28px; text-align: center; color: var(--muted); }
+.empty h3 { color: var(--ink); margin-bottom: 4px; font-size: 1.1rem; }
+
+/* Week planner */
+.banner { background: var(--mustard-soft); border: 1px solid var(--mustard); border-radius: 12px; padding: 10px 14px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 16px; font-size: .92rem; }
+.week-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+table.week { border-collapse: collapse; width: 100%; min-width: 760px; table-layout: fixed; }
+.week th, .week td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 8px; vertical-align: top; }
+.week tr > *:last-child { border-right: 0; }
+.week tbody tr:last-child > * { border-bottom: 0; }
+.week thead th { font-family: var(--f-display); font-weight: 700; text-align: left; font-size: .95rem; background: var(--sunk); }
+.week thead th small { display: block; font-family: var(--f-mono); font-weight: 400; font-size: .72rem; color: var(--muted); }
+.week th.slot { width: 92px; text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); background: var(--sunk); }
+.cell-add { width: 100%; min-height: 64px; border: 1.5px dashed var(--line); background: none; border-radius: 10px; color: var(--muted); font-size: .85rem; }
+.cell-add:hover { border-color: var(--accent); color: var(--accent); }
+.planned { background: var(--accent-soft); border-radius: 10px; padding: 8px; min-height: 64px; display: flex; flex-direction: column; gap: 4px; position: relative; }
+.planned button.name { all: unset; cursor: pointer; font-weight: 600; font-size: .88rem; line-height: 1.25; padding-right: 16px; }
+.planned button.name:focus-visible { outline: 2px solid var(--accent); border-radius: 4px; }
+.planned .mono { font-size: .72rem; color: var(--muted); }
+.planned .x { position: absolute; top: 4px; right: 4px; border: 0; background: none; color: var(--muted); font-size: 1rem; line-height: 1; padding: 2px 5px; border-radius: 6px; }
+.planned .x:hover { color: var(--danger); }
+.batches { margin-top: 16px; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.batch { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: .88rem; display: flex; justify-content: space-between; gap: 10px; }
+.batch .mono { color: var(--muted); font-size: .8rem; white-space: nowrap; }
+
+/* Shopping list (receipt) */
+.list-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 20px; align-items: start; }
+@media (max-width: 820px) { .list-layout { grid-template-columns: minmax(0, 1fr); } }
+.receipt { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 8px; }
+.aisle { margin-bottom: 14px; }
+.aisle h3 { font-family: var(--f-mono); font-size: .76rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); border-bottom: 1px dashed var(--line); padding-bottom: 6px; margin-bottom: 4px; display: flex; justify-content: space-between; }
+.item { display: grid; grid-template-columns: 22px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 6px 2px; border-radius: 8px; }
+.item input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+.item label { cursor: pointer; min-width: 0; }
+.item .for { display: block; font-size: .76rem; color: var(--muted); }
+.item .qty { font-family: var(--f-mono); font-size: .85rem; font-variant-numeric: tabular-nums; text-align: right; }
+.item.done label, .item.done .qty { text-decoration: line-through; color: var(--muted); }
+.item .rm { border: 0; background: none; color: var(--muted); padding: 0 4px; }
+.aside-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.aside-card h3 { font-size: 1rem; }
+.aside-card p { margin: 0; font-size: .86rem; color: var(--muted); }
+.progress { height: 8px; background: var(--sunk); border-radius: 99px; overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .2s; }
+
+/* Sheet / modal */
+.scrim { position: fixed; inset: 0; background: rgba(10,16,12,.45); z-index: 20; display: flex; justify-content: flex-end; }
+.sheet { background: var(--bg); width: min(560px, 100%); height: 100%; overflow-y: auto; padding: calc(18px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) 20px; display: flex; flex-direction: column; gap: 16px; box-shadow: var(--shadow); }
+.sheet-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.sheet h2 { font-size: 1.7rem; font-weight: 800; }
+.close { border: 1px solid var(--line); background: var(--surface); border-radius: 50%; width: 36px; height: 36px; flex: none; font-size: 1.1rem; }
+.block { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.block h3 { font-size: 1rem; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ing { list-style: none; margin: 0; padding: 0; }
+.ing li { display: grid; grid-template-columns: 84px minmax(0,1fr); gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--line); }
+.ing li:last-child { border-bottom: 0; }
+.ing .q { font-family: var(--f-mono); font-size: .85rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+ol.steps { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 8px; }
+ol.steps li::marker { font-family: var(--f-mono); color: var(--accent); font-weight: 600; }
+.tip { font-size: .88rem; background: var(--mustard-soft); border-radius: 10px; padding: 10px 12px; }
+.stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.stepper button { border: 0; background: var(--sunk); width: 28px; height: 28px; }
+.stepper span { min-width: 64px; text-align: center; font-family: var(--f-mono); font-size: .8rem; }
+.picker-list { display: flex; flex-direction: column; gap: 6px; }
+.pick { display: flex; justify-content: space-between; gap: 10px; align-items: center; text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 10px 12px; }
+.pick:hover { border-color: var(--accent); }
+.pick small { color: var(--muted); font-family: var(--f-mono); white-space: nowrap; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.form-grid label, .field { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; font-weight: 600; color: var(--muted); }
+.form-grid .full { grid-column: 1 / -1; }
+.hint { font-weight: 400; font-size: .78rem; }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; z-index: 40; font-weight: 600; font-size: .9rem; }
+@media (max-width: 520px) {
+  .brand h1 { font-size: 1.55rem; }
+  .form-grid { grid-template-columns: minmax(0,1fr); }
+  .stat { min-width: 0; flex: 1; }
+  .stats { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<nav class="back-bar" aria-label="Portfolio"><a href="index.html">← Back to portfolio</a></nav>
+
+<header class="wrap top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a0 0 0 0 1 0 0 8 8 0 0 1-8 8 8 8 0 0 1-8-8 0 0 0 0 1 0 0Z"/><path d="M9 7c0-1.5 1-2 1-3.5M13 7c0-1.5 1-2 1-3.5"/></svg>
+    </div>
+    <div>
+      <h1>Dorm Kitchen</h1>
+      <p>Cheap, easy meals. Plan the week, then shop once. <span class="sync" id="sync">Loading…</span></p>
+    </div>
+  </div>
+  <div class="stats" aria-live="polite">
+    <div class="stat"><b id="statMeals">0</b><span>Meals planned</span></div>
+    <div class="stat"><b id="statCost">$0.00</b><span>Est. week cost</span></div>
+    <div class="stat"><b id="statPer">$0.00</b><span>Per meal</span></div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap" role="tablist">
+    <button class="tab" role="tab" id="tab-recipes" data-tab="recipes" aria-selected="true">Recipes</button>
+    <button class="tab" role="tab" id="tab-week" data-tab="week" aria-selected="false">This week <span class="count" id="cWeek">0</span></button>
+    <button class="tab" role="tab" id="tab-list" data-tab="list" aria-selected="false">Shopping list <span class="count" id="cList">0</span></button>
+    <button class="tab" role="tab" id="tab-saved" data-tab="saved" aria-selected="false">Saved <span class="count" id="cSaved">0</span></button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section id="panel-recipes" role="tabpanel" aria-labelledby="tab-recipes">
+    <div class="panel-head">
+      <div><h2>Recipes</h2><p>Nothing fancy. Most take under 30 minutes and cost less than $2.50 a serving.</p></div>
+      <button class="btn" id="newRecipe">+ Add your own recipe</button>
+    </div>
+    <div class="row"><input type="search" class="search" id="q" placeholder="Search meals or ingredients (try “eggs” or “rice”)" aria-label="Search recipes"></div>
+    <div class="chips" id="filters"></div>
+    <div class="grid" id="recipeGrid"></div>
+  </section>
+
+  <section id="panel-week" role="tabpanel" aria-labelledby="tab-week" hidden>
+    <div class="panel-head">
+      <div><h2>This week</h2><p>Tap an empty slot to pick a meal. Big-batch recipes cover several slots, so you only buy for them once.</p></div>
+      <div class="row">
+        <button class="btn" id="autofill">Fill empty slots</button>
+        <button class="btn ghost danger" id="clearWeek">Clear week</button>
+        <button class="btn primary" id="toList">Make shopping list →</button>
+      </div>
+    </div>
+    <div id="sampleBanner" class="banner" hidden>
+      <span><b>This is a sample week</b> so you can see how it works. Change any slot, or clear it and start fresh.</span>
+      <button class="btn sm" id="clearSample">Clear sample</button>
+    </div>
+    <div class="week-scroll"><table class="week" id="weekTable"></table></div>
+    <div class="batches" id="batches"></div>
+  </section>
+
+  <section id="panel-list" role="tabpanel" aria-labelledby="tab-list" hidden>
+    <div class="panel-head">
+      <div><h2>Shopping list</h2><p id="listSub">Built from your week, grouped by store section.</p></div>
+      <div class="row">
+        <button class="btn" id="copyList">Copy list</button>
+        <button class="btn ghost" id="uncheckAll">Uncheck all</button>
+      </div>
+    </div>
+    <div class="list-layout">
+      <div class="receipt" id="receipt"></div>
+      <aside class="aside-card">
+        <h3>Trip progress</h3>
+        <div class="progress"><i id="prog"></i></div>
+        <p id="progText">0 of 0 items in the cart</p>
+        <form id="extraForm" class="field">
+          <label for="extraItem">Add something else</label>
+          <div class="row"><input type="text" id="extraItem" placeholder="e.g. coffee, paper towels" style="flex:1"><button class="btn sm primary">Add</button></div>
+        </form>
+        <p>Items under <b>Check your shelf first</b> are things like oil, salt and spices that usually last a while.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="panel-saved" role="tabpanel" aria-labelledby="tab-saved" hidden>
+    <div class="panel-head">
+      <div><h2>Saved meals</h2><p>Your favorites and the recipes you added. “Fill empty slots” picks from these first.</p></div>
+    </div>
+    <div class="grid" id="savedGrid"></div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+const AISLES = ["Produce", "Meat & Fish", "Dairy & Eggs", "Bakery", "Pantry", "Frozen", "Staples"];
+const AISLE_LABEL = { Staples: "Check your shelf first", Other: "Other" };
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const SLOTS = ["breakfast", "lunch", "dinner"];
+const P = "Produce", M = "Meat & Fish", D = "Dairy & Eggs", B = "Bakery", N = "Pantry", F = "Frozen", S = "Staples";
+
+const RECIPES = [
+  { id: "burritos", name: "Breakfast Burritos", meal: "breakfast", time: 15, servings: 2, cost: 1.50, tags: ["vegetarian", "make ahead"],
+    blurb: "Scrambled eggs and cheese rolled in a tortilla. Wrap in foil and freeze extras.",
+    ing: [[4, "", "eggs", D], [2, "", "large flour tortillas", B], [0.5, "cup", "shredded cheddar", D], [0.25, "cup", "salsa", N], [1, "tbsp", "butter", D], [1, "pinch", "salt & pepper", S]],
+    steps: ["Crack the eggs into a bowl, add salt and pepper, and whisk with a fork.", "Melt butter in a pan over medium-low heat. Add eggs and stir slowly until just set, about 3 minutes.", "Warm tortillas for 15 seconds in the microwave.", "Split eggs between tortillas, top with cheese and salsa, fold in the sides and roll up."],
+    tip: "To freeze: wrap each burrito in foil. Reheat 2 minutes in the microwave (remove the foil first)." },
+  { id: "oats", name: "PB Banana Overnight Oats", meal: "breakfast", time: 5, servings: 1, cost: 0.90, tags: ["vegetarian", "no cook"],
+    blurb: "Stir it together before bed, grab it on the way to class.",
+    ing: [[0.5, "cup", "rolled oats", N], [0.5, "cup", "milk", D], [1, "tbsp", "peanut butter", N], [1, "", "banana", P], [1, "tsp", "honey", N]],
+    steps: ["In a jar or container, mix oats, milk, peanut butter and honey.", "Slice half the banana in and stir.", "Cover and refrigerate overnight (or at least 4 hours).", "Top with the rest of the banana in the morning."],
+    tip: "Make 3 jars at once on Sunday night. They keep for 3 days." },
+  { id: "parfait", name: "Yogurt Parfait", meal: "breakfast", time: 3, servings: 1, cost: 1.30, tags: ["vegetarian", "no cook"],
+    blurb: "Layer, eat, done. Frozen berries thaw by the time you sit down.",
+    ing: [[1, "cup", "Greek yogurt", D], [0.5, "cup", "granola", N], [0.5, "cup", "frozen mixed berries", F], [1, "tsp", "honey", N]],
+    steps: ["Spoon half the yogurt into a bowl or cup.", "Add half the berries and granola.", "Repeat the layers and drizzle with honey."] },
+  { id: "ramen", name: "Upgraded Instant Ramen", meal: "lunch", time: 10, servings: 1, cost: 1.25, tags: ["one pot"],
+    blurb: "The dorm classic with an egg and some vegetables thrown in.",
+    ing: [[1, "pack", "instant ramen", N], [1, "", "egg", D], [0.5, "cup", "frozen mixed vegetables", F], [1, "", "green onion", P], [1, "tsp", "soy sauce", N]],
+    steps: ["Boil 2 cups of water. Add noodles and frozen vegetables.", "After 2 minutes, crack in the egg and leave it alone for 1 minute to poach.", "Stir in half the seasoning packet and the soy sauce.", "Top with sliced green onion."],
+    tip: "Using the whole seasoning packet is a lot of salt. Half plus soy sauce tastes just as good." },
+  { id: "wraps", name: "Turkey Hummus Wraps", meal: "lunch", time: 5, servings: 2, cost: 2.10, tags: ["no cook"],
+    blurb: "A packable lunch that does not need a microwave.",
+    ing: [[2, "", "large flour tortillas", B], [4, "oz", "deli turkey", M], [0.25, "cup", "hummus", D], [1, "cup", "spinach", P], [0.5, "", "cucumber", P]],
+    steps: ["Spread hummus across each tortilla.", "Layer spinach, turkey and thin cucumber slices.", "Roll tightly and cut in half."] },
+  { id: "tunamelt", name: "Tuna Melts", meal: "lunch", time: 10, servings: 2, cost: 1.75, tags: [],
+    blurb: "Crispy, cheesy and mostly made from pantry stuff.",
+    ing: [[1, "can", "tuna", N], [2, "tbsp", "mayo", N], [4, "slice", "bread", B], [0.5, "cup", "shredded cheddar", D], [1, "tbsp", "butter", D]],
+    steps: ["Drain the tuna and mix it with mayo in a bowl.", "Spread tuna on 2 slices of bread, top with cheese, then the other slices.", "Butter the outsides and cook in a pan over medium heat, 3 minutes per side, until golden."] },
+  { id: "potato", name: "Loaded Microwave Potato", meal: "lunch", time: 10, servings: 1, cost: 1.00, tags: ["vegetarian", "microwave only"],
+    blurb: "No stove needed. A full meal for about a dollar.",
+    ing: [[1, "", "russet potato", P], [1, "tbsp", "butter", D], [0.25, "cup", "shredded cheddar", D], [2, "tbsp", "sour cream", D], [1, "", "green onion", P], [1, "pinch", "salt & pepper", S]],
+    steps: ["Scrub the potato and poke it 6–8 times with a fork.", "Microwave on a plate for 5 minutes, flip, then 3–5 more minutes until soft.", "Split it open, add butter, salt and pepper, and mash the inside a little.", "Top with cheese, microwave 30 seconds, then add sour cream and green onion."] },
+  { id: "grilledcheese", name: "Grilled Cheese & Tomato Soup", meal: "dinner", time: 15, servings: 2, cost: 1.50, tags: ["vegetarian"],
+    blurb: "Comfort food for exam week.",
+    ing: [[4, "slice", "bread", B], [1, "cup", "shredded cheddar", D], [2, "tbsp", "butter", D], [1, "can", "tomato soup", N]],
+    steps: ["Heat the soup in a pot or microwave-safe bowl.", "Butter one side of each bread slice. Put cheese between two slices, butter facing out.", "Cook in a pan over medium-low heat, 3–4 minutes per side, pressing gently.", "Cut and dip."] },
+  { id: "quesadillas", name: "Black Bean Quesadillas", meal: "dinner", time: 15, servings: 2, cost: 1.40, tags: ["vegetarian"],
+    blurb: "Cheap protein, lots of cheese, ready fast.",
+    ing: [[4, "", "large flour tortillas", B], [1, "can", "black beans", N], [1, "cup", "shredded cheddar", D], [0.5, "cup", "frozen corn", F], [1, "tsp", "cumin", S], [0.25, "cup", "salsa", N]],
+    steps: ["Drain and rinse the beans. Mash about half of them with a fork and stir in corn and cumin.", "Spread beans on half of each tortilla, add cheese, and fold.", "Cook in a dry pan over medium heat, 2–3 minutes per side, until crisp.", "Cut into wedges and serve with salsa."] },
+  { id: "friedrice", name: "Egg Fried Rice", meal: "dinner", time: 20, servings: 2, cost: 1.10, tags: ["vegetarian", "one pot"],
+    blurb: "Best with yesterday's rice. Cleans out the freezer too.",
+    ing: [[1, "cup", "white rice (uncooked)", N], [2, "", "eggs", D], [1, "cup", "frozen peas & carrots", F], [2, "tbsp", "soy sauce", N], [2, "", "green onion", P], [1, "tbsp", "vegetable oil", S]],
+    steps: ["Cook rice and spread it out to cool (or use leftover rice from the fridge).", "Heat oil in a large pan over high heat. Add peas and carrots, cook 2 minutes.", "Push vegetables aside, scramble the eggs in the empty space.", "Add rice and soy sauce. Stir-fry 3–4 minutes until hot. Top with green onion."],
+    tip: "Fresh hot rice turns mushy. Cold rice from the fridge fries better." },
+  { id: "pasta", name: "One-Pot Tomato Spinach Pasta", meal: "dinner", time: 20, servings: 3, cost: 1.60, tags: ["vegetarian", "one pot"],
+    blurb: "Pasta cooks right in the sauce. One pot to wash.",
+    ing: [[8, "oz", "spaghetti", N], [1, "can", "diced tomatoes", N], [2, "cup", "spinach", P], [3, "clove", "garlic", P], [0.25, "cup", "grated parmesan", D], [1, "tbsp", "olive oil", S], [1, "pinch", "salt & pepper", S]],
+    steps: ["Put spaghetti, tomatoes, sliced garlic, olive oil, a big pinch of salt and 3 cups of water in a wide pot.", "Bring to a boil, then simmer, stirring often, for 10–12 minutes until the pasta is tender and most of the water is gone.", "Stir in spinach until it wilts.", "Top with parmesan and pepper."] },
+  { id: "peanutnoodles", name: "Peanut Noodles", meal: "dinner", time: 15, servings: 3, cost: 1.20, tags: ["vegetarian"],
+    blurb: "Good hot or cold. Makes great leftovers for lunch.",
+    ing: [[8, "oz", "spaghetti", N], [0.25, "cup", "peanut butter", N], [3, "tbsp", "soy sauce", N], [1, "tbsp", "honey", N], [2, "clove", "garlic", P], [1, "", "cucumber", P], [1, "tsp", "sriracha", N]],
+    steps: ["Cook spaghetti according to the package. Save 1/2 cup of the pasta water, then drain.", "Whisk peanut butter, soy sauce, honey, minced garlic and sriracha with a few spoonfuls of pasta water until smooth.", "Toss the noodles in the sauce.", "Top with sliced cucumber."] },
+  { id: "sheetpan", name: "Sheet-Pan Chicken & Veggies", meal: "dinner", time: 40, servings: 3, cost: 2.75, tags: ["meal prep"],
+    blurb: "Throw it all on one pan and do homework while it roasts.",
+    ing: [[1, "lb", "chicken thighs", M], [2, "", "russet potato", P], [1, "head", "broccoli", P], [2, "tbsp", "olive oil", S], [1, "tsp", "garlic powder", S], [1, "pinch", "salt & pepper", S]],
+    steps: ["Heat the oven to 425°F (220°C).", "Cut potatoes into 1-inch chunks and broccoli into florets.", "Toss chicken, potatoes and broccoli with oil, garlic powder, salt and pepper on a baking sheet.", "Roast 30–35 minutes until chicken reaches 165°F inside and potatoes are browned."],
+    tip: "Put broccoli on 15 minutes after everything else if you like it less crispy." },
+  { id: "bowls", name: "Chicken Burrito Bowls", meal: "dinner", time: 35, servings: 4, cost: 2.40, tags: ["meal prep"],
+    blurb: "Four lunches or dinners in containers. Eat it all week.",
+    ing: [[1, "lb", "chicken thighs", M], [1, "cup", "white rice (uncooked)", N], [1, "can", "black beans", N], [1, "cup", "frozen corn", F], [0.5, "cup", "salsa", N], [1, "", "lime", P], [1, "tbsp", "chili powder", S], [1, "tbsp", "vegetable oil", S]],
+    steps: ["Cook the rice.", "Rub chicken with chili powder and salt. Cook in oil over medium-high heat, 5–6 minutes per side, until 165°F inside. Rest, then slice.", "Warm drained beans and corn together in the same pan.", "Divide rice, chicken, beans and corn into 4 containers. Top with salsa and a squeeze of lime."] },
+  { id: "chili", name: "Big-Batch Beef Chili", meal: "dinner", time: 45, servings: 6, cost: 2.00, tags: ["meal prep", "one pot", "freezes well"],
+    blurb: "Six servings from one pot. Freeze half for later.",
+    ing: [[1, "lb", "ground beef", M], [2, "can", "kidney beans", N], [1, "can", "diced tomatoes", N], [1, "", "onion", P], [2, "tbsp", "chili powder", S], [1, "tsp", "cumin", S], [1, "pinch", "salt & pepper", S]],
+    steps: ["Dice the onion. Brown beef and onion in a large pot over medium-high heat, about 8 minutes. Drain the fat.", "Stir in chili powder, cumin and a big pinch of salt.", "Add drained beans, tomatoes with their juice, and 1 cup of water.", "Simmer 25–30 minutes, stirring now and then."] },
+  { id: "lentils", name: "Red Lentil Curry", meal: "dinner", time: 35, servings: 4, cost: 1.30, tags: ["vegan", "one pot", "freezes well"],
+    blurb: "Lentils cook down into a creamy curry. Very cheap per bowl.",
+    ing: [[1, "cup", "red lentils", N], [1, "can", "coconut milk", N], [1, "can", "diced tomatoes", N], [1, "", "onion", P], [2, "tbsp", "curry powder", S], [1, "cup", "white rice (uncooked)", N], [1, "tbsp", "vegetable oil", S]],
+    steps: ["Start the rice.", "Dice the onion and cook in oil over medium heat for 5 minutes. Add curry powder and stir for 30 seconds.", "Add rinsed lentils, tomatoes, coconut milk and 1 cup of water.", "Simmer 20 minutes, stirring often, until lentils are soft. Salt to taste and serve over rice."] },
+];
+
+const SAMPLE_PLAN = {
+  Mon: { breakfast: "oats", lunch: "ramen", dinner: "chili" },
+  Tue: { breakfast: "oats", lunch: "chili", dinner: "friedrice" },
+  Wed: { breakfast: "parfait", lunch: "wraps", dinner: "pasta" },
+  Thu: { breakfast: "burritos", lunch: "pasta", dinner: "quesadillas" },
+  Fri: { breakfast: "burritos", lunch: "chili" },
+  Sat: { lunch: "potato", dinner: "grilledcheese" },
+  Sun: { dinner: "lentils" },
+};
+
+/* ---------- state ---------- */
+let state = { saved: ["chili", "friedrice", "oats"], plan: JSON.parse(JSON.stringify(SAMPLE_PLAN)), sample: true, checked: {}, extras: [], custom: [] };
+let store = null; // {save(state)} once storage is known
+let ui = { tab: "recipes", filter: "all", q: "" };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = n => "$" + n.toFixed(2);
+const allRecipes = () => RECIPES.concat(state.custom);
+const byId = id => allRecipes().find(r => r.id === id);
+
+function fmtQty(q) {
+  if (!q) return "";
+  const whole = Math.floor(q + 1e-9), frac = q - whole;
+  const map = [[0.25, "¼"], [0.333, "⅓"], [0.5, "½"], [0.667, "⅔"], [0.75, "¾"]];
+  let f = "";
+  if (frac > 0.05) {
+    const m = map.find(([v]) => Math.abs(v - frac) < 0.05);
+    if (!m) return String(Math.round(q * 100) / 100);
+    f = m[1];
+  }
+  return (whole ? whole : "") + f;
+}
+const PLURAL = { cup: "cups", can: "cans", slice: "slices", clove: "cloves", pack: "packs", head: "heads", pinch: "pinch", tbsp: "tbsp", tsp: "tsp", oz: "oz", lb: "lb" };
+const fmtAmt = (q, u) => { const n = fmtQty(q); if (!u) return n; return n + " " + (q > 1 ? (PLURAL[u] || u) : u); };
+
+/* ---------- persistence ---------- */
+let saveTimer = null;
+function persist() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { if (store) store.save(state); }, 500);
+}
+function setSync(text, ok) { const el = $("#sync"); el.textContent = text; el.classList.toggle("ok", !!ok); }
+
+function localStore() {
+  return {
+    load() { try { const raw = localStorage.getItem("dorm-kitchen"); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } },
+    save(s) { try { localStorage.setItem("dorm-kitchen", JSON.stringify(s)); } catch (e) { setSync("Not saving (storage blocked)", false); } },
+  };
+}
+
+async function initStorage() {
+  const local = localStore();
+  const fromLocal = local.load();
+  if (fromLocal) { state = Object.assign(state, fromLocal); renderAll(); }
+  store = local;
+  setSync("Saved in this browser", true);
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if (!db || !user) return;
+    const uid = await user.id();
+    if (!uid) return;
+    const ref = db.doc("data/users/" + uid + "/planner");
+    const snap = await ref.get();
+    if (snap.exists) {
+      const d = snap.data();
+      state = Object.assign({}, state, JSON.parse(JSON.stringify(d.state || {})));
+      renderAll();
+    }
+    let writing = Promise.resolve();
+    store = {
+      save(s) {
+        local.save(s);
+        const body = { state: JSON.parse(JSON.stringify(s)), updated: new Date().toISOString() };
+        writing = writing.then(() => ref.set(body)).then(
+          () => setSync("Saved to your account", true),
+          () => setSync("Saved in this browser", true));
+      },
+    };
+    setSync("Saved to your account", true);
+  } catch (e) { /* stay on browser storage */ }
+}
+
+/* ---------- derived ---------- */
+function plannedSlots() {
+  const out = [];
+  DAYS.forEach(d => SLOTS.forEach(s => { const id = state.plan[d] && state.plan[d][s]; if (id && byId(id)) out.push({ day: d, slot: s, id }); }));
+  return out;
+}
+function batchesNeeded() {
+  const counts = {};
+  plannedSlots().forEach(p => counts[p.id] = (counts[p.id] || 0) + 1);
+  return Object.entries(counts).map(([id, n]) => { const r = byId(id); return { r, meals: n, batches: Math.ceil(n / r.servings) }; });
+}
+function shoppingItems() {
+  const map = {};
+  batchesNeeded().forEach(({ r, batches }) => {
+    r.ing.forEach(([q, u, name, aisle]) => {
+      const key = (name + "|" + u).toLowerCase();
+      if (!map[key]) map[key] = { key, name, unit: u, qty: 0, aisle: AISLES.includes(aisle) ? aisle : "Other", for: new Set() };
+      map[key].qty += (q || 0) * batches;
+      map[key].for.add(r.name);
+    });
+  });
+  const items = Object.values(map);
+  state.extras.forEach(x => items.push({ key: "extra|" + x.toLowerCase(), name: x, unit: "", qty: 0, aisle: "Other", for: new Set(["added by you"]), extra: true }));
+  return items;
+}
+
+/* ---------- rendering ---------- */
+const FILTERS = [
+  ["all", "All"], ["breakfast", "Breakfast"], ["lunch", "Lunch"], ["dinner", "Dinner"],
+  ["cheap", "Under $1.50"], ["quick", "15 min or less"], ["veg", "Vegetarian"], ["nostove", "No stove"], ["prep", "Meal prep"],
+];
+function matches(r) {
+  const f = ui.filter, t = r.tags || [];
+  if (f === "breakfast" || f === "lunch" || f === "dinner") { if (r.meal !== f) return false; }
+  if (f === "cheap" && !(r.cost < 1.5)) return false;
+  if (f === "quick" && !(r.time <= 15)) return false;
+  if (f === "veg" && !(t.includes("vegetarian") || t.includes("vegan"))) return false;
+  if (f === "nostove" && !(t.includes("no cook") || t.includes("microwave only"))) return false;
+  if (f === "prep" && !(t.includes("meal prep") || r.servings >= 4)) return false;
+  if (ui.q) {
+    const hay = (r.name + " " + r.blurb + " " + r.ing.map(i => i[2]).join(" ")).toLowerCase();
+    if (!ui.q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
+  }
+  return true;
+}
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>';
+function card(r) {
+  const saved = state.saved.includes(r.id);
+  const tags = (r.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("") + (r.custom ? '<span class="tag mine">your recipe</span>' : "");
+  return `<article class="card">
+    <button class="open" data-open="${esc(r.id)}">
+      <span class="meal-label">${esc(r.meal)}</span>
+      <h3>${esc(r.name)}</h3>
+      <p class="blurb">${esc(r.blurb || "")}</p>
+    </button>
+    <div class="facts"><span><b>${r.time}</b> min</span><span><b>${money(r.cost)}</b>/serving</span><span>makes <b>${r.servings}</b></span></div>
+    <div class="tags">${tags}</div>
+    <button class="heart" data-save="${esc(r.id)}" aria-pressed="${saved}" aria-label="${saved ? "Remove from saved" : "Save meal"}">${HEART}</button>
+  </article>`;
+}
+function renderRecipes() {
+  $("#filters").innerHTML = FILTERS.map(([k, l]) => `<button class="chip" data-filter="${k}" aria-pressed="${ui.filter === k}">${l}</button>`).join("");
+  const list = allRecipes().filter(matches);
+  $("#recipeGrid").innerHTML = list.length ? list.map(card).join("") :
+    `<div class="empty" style="grid-column:1/-1"><h3>No meals match that</h3>Try a different search or filter, or add your own recipe.</div>`;
+}
+function renderSaved() {
+  const list = allRecipes().filter(r => state.saved.includes(r.id) || r.custom);
+  $("#savedGrid").innerHTML = list.length ? list.map(card).join("") :
+    `<div class="empty" style="grid-column:1/-1"><h3>No saved meals yet</h3>Tap the heart on any recipe to keep it here.</div>`;
+}
+function renderWeek() {
+  const today = new Date(); const dow = (today.getDay() + 6) % 7;
+  const monday = new Date(today); monday.setDate(today.getDate() - dow);
+  let h = "<thead><tr><th class='slot'></th>" + DAYS.map((d, i) => {
+    const dt = new Date(monday); dt.setDate(monday.getDate() + i);
+    return `<th scope="col">${d}<small>${dt.toLocaleDateString(undefined, { month: "short", day: "numeric" })}</small></th>`;
+  }).join("") + "</tr></thead><tbody>";
+  SLOTS.forEach(s => {
+    h += `<tr><th scope="row" class="slot">${s}</th>`;
+    DAYS.forEach(d => {
+      const id = state.plan[d] && state.plan[d][s]; const r = id && byId(id);
+      h += "<td>" + (r ? `<div class="planned"><button class="name" data-open="${esc(r.id)}">${esc(r.name)}</button><span class="mono">${money(r.cost)} · ${r.time}m</span><button class="x" data-unplan="${d}|${s}" aria-label="Remove ${esc(r.name)} from ${d} ${s}">×</button></div>`
+        : `<button class="cell-add" data-pick="${d}|${s}" aria-label="Add ${s} on ${d}">+ Add</button>`) + "</td>";
+    });
+    h += "</tr>";
+  });
+  $("#weekTable").innerHTML = h + "</tbody>";
+  $("#sampleBanner").hidden = !state.sample;
+  const b = batchesNeeded();
+  $("#batches").innerHTML = b.map(x => `<div class="batch"><span><b>${esc(x.r.name)}</b><br>${x.meals} meal${x.meals > 1 ? "s" : ""} planned</span><span class="mono">cook ×${x.batches}<br>makes ${x.batches * x.r.servings}</span></div>`).join("");
+}
+function renderList() {
+  const items = shoppingItems();
+  const groups = {};
+  items.forEach(i => (groups[i.aisle] = groups[i.aisle] || []).push(i));
+  const order = AISLES.filter(a => a !== "Staples").concat(["Other", "Staples"]);
+  const meals = plannedSlots().length;
+  $("#listSub").textContent = meals ? `Built from ${meals} planned meal${meals > 1 ? "s" : ""}, grouped by store section.` : "Plan some meals and the list fills itself in.";
+  if (!items.length) {
+    $("#receipt").innerHTML = `<div class="empty"><h3>Your list is empty</h3>Add meals to <b>This week</b> and every ingredient shows up here, added together.<br><br><button class="btn primary" data-goto="week">Plan the week</button></div>`;
+  } else {
+    $("#receipt").innerHTML = order.filter(a => groups[a]).map(a => {
+      const rows = groups[a].sort((x, y) => x.name.localeCompare(y.name)).map(i => {
+        const done = !!state.checked[i.key]; const id = "it-" + i.key.replace(/[^a-z0-9]/g, "-");
+        return `<div class="item ${done ? "done" : ""}"><input type="checkbox" id="${id}" data-check="${esc(i.key)}" ${done ? "checked" : ""}>
+          <label for="${id}">${esc(i.name)}<span class="for">${esc([...i.for].join(", "))}</span></label>
+          ${i.extra ? `<button class="rm" data-rmextra="${esc(i.name)}" aria-label="Remove ${esc(i.name)}">×</button>` : `<span class="qty">${esc(fmtAmt(i.qty, i.unit))}</span>`}</div>`;
+      }).join("");
+      return `<div class="aisle"><h3><span>${esc(AISLE_LABEL[a] || a)}</span><span>${groups[a].length}</span></h3>${rows}</div>`;
+    }).join("");
+  }
+  const done = items.filter(i => state.checked[i.key]).length;
+  $("#prog").style.width = items.length ? (done / items.length * 100) + "%" : "0";
+  $("#progText").textContent = `${done} of ${items.length} items in the cart`;
+}
+function renderStats() {
+  const slots = plannedSlots();
+  const total = slots.reduce((s, p) => s + byId(p.id).cost, 0);
+  $("#statMeals").textContent = slots.length;
+  $("#statCost").textContent = money(total);
+  $("#statPer").textContent = money(slots.length ? total / slots.length : 0);
+  $("#cWeek").textContent = slots.length;
+  $("#cList").textContent = shoppingItems().filter(i => !state.checked[i.key]).length;
+  $("#cSaved").textContent = allRecipes().filter(r => state.saved.includes(r.id) || r.custom).length;
+}
+function renderAll() { renderRecipes(); renderSaved(); renderWeek(); renderList(); renderStats(); }
+
+function setTab(t) {
+  ui.tab = t;
+  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+  ["recipes", "week", "list", "saved"].forEach(p => $("#panel-" + p).hidden = p !== t);
+  try { localStorage.setItem("dorm-kitchen-tab", t); } catch (e) {}
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2200); }
+function changed() { persist(); renderAll(); }
+
+/* ---------- sheets ---------- */
+let lastFocus = null;
+function openSheet(html) { lastFocus = document.activeElement; $("#sheet").innerHTML = html; $("#scrim").hidden = false; const f = $("#sheet").querySelector("button, input"); if (f) f.focus(); }
+function closeSheet() { $("#scrim").hidden = true; $("#sheet").innerHTML = ""; if (lastFocus) lastFocus.focus(); }
+
+function openRecipe(id, scale) {
+  const r = byId(id); if (!r) return;
+  const sv = scale || r.servings, k = sv / r.servings;
+  const saved = state.saved.includes(r.id);
+  const dayOpts = DAYS.map(d => `<option>${d}</option>`).join("");
+  const slotOpts = SLOTS.map(s => `<option value="${s}" ${s === r.meal ? "selected" : ""}>${s}</option>`).join("");
+  openSheet(`
+    <div class="sheet-top"><div><span class="meal-label">${esc(r.meal)}</span><h2 id="sheetTitle">${esc(r.name)}</h2></div><button class="close" data-close aria-label="Close">×</button></div>
+    <div class="facts"><span><b>${r.time}</b> min</span><span><b>${money(r.cost)}</b>/serving</span><span>about <b>${money(r.cost * sv)}</b> total</span></div>
+    ${r.blurb ? `<p style="margin:0">${esc(r.blurb)}</p>` : ""}
+    <div class="row">
+      <button class="btn ${saved ? "" : "primary"}" data-save="${esc(r.id)}" data-resheet="1">${saved ? "Saved ✓" : "Save meal"}</button>
+      ${r.custom ? `<button class="btn ghost danger" data-delcustom="${esc(r.id)}">Delete recipe</button>` : ""}
+    </div>
+    <div class="block">
+      <h3>Add to this week</h3>
+      <div class="row"><select id="addDay" aria-label="Day">${dayOpts}</select><select id="addSlot" aria-label="Meal">${slotOpts}</select><button class="btn primary sm" data-addplan="${esc(r.id)}">Add</button></div>
+    </div>
+    <div class="block">
+      <h3>Ingredients <span class="stepper"><button data-scale="${esc(r.id)}|${Math.max(1, sv - 1)}" aria-label="Fewer servings">−</button><span>${sv} serving${sv > 1 ? "s" : ""}</span><button data-scale="${esc(r.id)}|${sv + 1}" aria-label="More servings">+</button></span></h3>
+      <ul class="ing">${r.ing.map(([q, u, n]) => `<li><span class="q">${esc(fmtAmt(q * k, u))}</span><span>${esc(n)}</span></li>`).join("")}</ul>
+    </div>
+    <div class="block"><h3>Instructions</h3><ol class="steps">${r.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol></div>
+    ${r.tip ? `<div class="tip"><b>Tip:</b> ${esc(r.tip)}</div>` : ""}`);
+}
+
+function openPicker(day, slot, showAll) {
+  const pool = allRecipes().filter(r => showAll || r.meal === slot)
+    .sort((a, b) => (state.saved.includes(b.id) - state.saved.includes(a.id)) || a.cost - b.cost);
+  openSheet(`
+    <div class="sheet-top"><div><span class="meal-label">${day} · ${slot}</span><h2 id="sheetTitle">Pick a meal</h2></div><button class="close" data-close aria-label="Close">×</button></div>
+    <p style="margin:0;color:var(--muted)">${showAll ? "Showing every recipe." : `Showing ${slot} ideas. Saved meals are listed first.`}</p>
+    <div class="picker-list">${pool.map(r => `<button class="pick" data-assign="${day}|${slot}|${esc(r.id)}"><span>${state.saved.includes(r.id) ? "★ " : ""}${esc(r.name)}</span><small>${money(r.cost)} · ${r.time}m</small></button>`).join("")}</div>
+    ${showAll ? "" : `<button class="btn" data-pickall="${day}|${slot}">Show all recipes</button>`}`);
+}
+
+function openNewRecipe() {
+  openSheet(`
+    <div class="sheet-top"><h2 id="sheetTitle">Add your own recipe</h2><button class="close" data-close aria-label="Close">×</button></div>
+    <form id="recipeForm" class="form-grid">
+      <label class="full">Name<input type="text" id="nr-name" required placeholder="Mom's baked ziti"></label>
+      <label>Meal<select id="nr-meal"><option>breakfast</option><option>lunch</option><option selected>dinner</option></select></label>
+      <label>Minutes<input type="number" id="nr-time" min="1" value="20"></label>
+      <label>Servings it makes<input type="number" id="nr-serv" min="1" value="2"></label>
+      <label>Cost per serving ($)<input type="number" id="nr-cost" min="0" step="0.05" value="2.00"></label>
+      <label class="full">Ingredients <span class="hint">One per line, like “2 cup rice” or “1/2 lb ground beef” or “3 eggs”.</span><textarea id="nr-ing" rows="6" required placeholder="1 lb pasta&#10;1 jar marinara&#10;2 cup shredded mozzarella"></textarea></label>
+      <label class="full">Steps <span class="hint">One step per line.</span><textarea id="nr-steps" rows="5" required placeholder="Boil the pasta&#10;Mix with sauce and half the cheese&#10;Top with cheese and bake 20 min at 375°F"></textarea></label>
+      <div class="full row"><button class="btn primary">Save recipe</button><button type="button" class="btn ghost" data-close>Cancel</button></div>
+    </form>`);
+}
+const UNITS = ["cup", "cups", "tbsp", "tsp", "oz", "lb", "lbs", "can", "cans", "clove", "cloves", "slice", "slices", "pack", "packs", "jar", "jars", "head", "pinch", "g", "kg", "ml", "bag", "box", "bunch"];
+function parseIngredient(line) {
+  const m = line.trim().match(/^(\d+\s+\d+\/\d+|\d+\/\d+|\d*\.?\d+)?\s*(.*)$/);
+  let q = 0, rest = line.trim();
+  if (m && m[1]) {
+    q = m[1].split(/\s+/).reduce((s, part) => { if (part.includes("/")) { const [a, b] = part.split("/"); return s + (+a / +b); } return s + +part; }, 0);
+    rest = m[2];
+  }
+  let u = "";
+  const first = rest.split(/\s+/)[0].toLowerCase().replace(/\.$/, "");
+  if (UNITS.includes(first)) {
+    u = first.replace(/s$/, "") === "lb" ? "lb" : (Object.keys(PLURAL).find(k => PLURAL[k] === first) || first);
+    rest = rest.slice(rest.indexOf(" ") + 1);
+  }
+  return [q, u, rest || line.trim(), "Other"];
+}
+
+/* ---------- actions ---------- */
+function toggleSave(id) {
+  const i = state.saved.indexOf(id);
+  if (i >= 0) state.saved.splice(i, 1); else state.saved.push(id);
+  toast(i >= 0 ? "Removed from saved" : "Saved");
+  changed();
+}
+function assign(day, slot, id) {
+  if (state.sample) state.sample = false;
+  state.plan[day] = state.plan[day] || {};
+  state.plan[day][slot] = id;
+  changed();
+}
+function autofill() {
+  let filled = 0;
+  DAYS.forEach(d => SLOTS.forEach(s => {
+    if (state.plan[d] && state.plan[d][s]) return;
+    const pool = allRecipes().filter(r => r.meal === s);
+    const fav = pool.filter(r => state.saved.includes(r.id));
+    // Prefer something already planned that still has leftover servings.
+    const leftovers = batchesNeeded().filter(b => b.r.meal !== "breakfast" && s !== "breakfast" && b.batches * b.r.servings > b.meals).map(b => b.r);
+    const src = leftovers.length ? leftovers : (fav.length && Math.random() < 0.6 ? fav : pool);
+    const r = src[Math.floor(Math.random() * src.length)];
+    if (r) { state.plan[d] = state.plan[d] || {}; state.plan[d][s] = r.id; filled++; }
+  }));
+  state.sample = false;
+  toast(filled ? `Filled ${filled} slot${filled > 1 ? "s" : ""}` : "Every slot is already planned");
+  changed();
+}
+function listText() {
+  const items = shoppingItems().filter(i => !state.checked[i.key]);
+  const groups = {};
+  items.forEach(i => (groups[i.aisle] = groups[i.aisle] || []).push(i));
+  return AISLES.concat(["Other"]).filter(a => groups[a]).map(a =>
+    (AISLE_LABEL[a] || a).toUpperCase() + "\n" + groups[a].map(i => "- " + i.name + (i.qty ? " (" + fmtAmt(i.qty, i.unit) + ")" : "")).join("\n")
+  ).join("\n\n");
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("button, [data-goto]"); if (!t) { if (e.target === $("#scrim")) closeSheet(); return; }
+  const d = t.dataset;
+  if (d.tab) setTab(d.tab);
+  else if (d.goto) setTab(d.goto);
+  else if (d.filter) { ui.filter = d.filter; renderRecipes(); }
+  else if (d.open) openRecipe(d.open);
+  else if (d.save) { toggleSave(d.save); if (d.resheet) openRecipe(d.save); }
+  else if (d.scale) { const [id, n] = d.scale.split("|"); openRecipe(id, +n); }
+  else if (d.addplan) { const day = $("#addDay").value, slot = $("#addSlot").value; assign(day, slot, d.addplan); closeSheet(); toast(`Added to ${day} ${slot}`); }
+  else if (d.pick) { const [day, slot] = d.pick.split("|"); openPicker(day, slot, false); }
+  else if (d.pickall) { const [day, slot] = d.pickall.split("|"); openPicker(day, slot, true); }
+  else if (d.assign) { const [day, slot, id] = d.assign.split("|"); assign(day, slot, id); closeSheet(); }
+  else if (d.unplan) { const [day, slot] = d.unplan.split("|"); delete state.plan[day][slot]; state.sample = false; changed(); }
+  else if (d.rmextra) { state.extras = state.extras.filter(x => x !== d.rmextra); changed(); }
+  else if (d.delcustom) { state.custom = state.custom.filter(r => r.id !== d.delcustom); DAYS.forEach(day => SLOTS.forEach(s => { if (state.plan[day] && state.plan[day][s] === d.delcustom) delete state.plan[day][s]; })); closeSheet(); toast("Recipe deleted"); changed(); }
+  else if ("close" in d) closeSheet();
+  else if (t.id === "newRecipe") openNewRecipe();
+  else if (t.id === "autofill") autofill();
+  else if (t.id === "clearWeek" || t.id === "clearSample") { state.plan = {}; state.sample = false; state.checked = {}; toast("Week cleared"); changed(); }
+  else if (t.id === "toList") setTab("list");
+  else if (t.id === "uncheckAll") { state.checked = {}; changed(); }
+  else if (t.id === "copyList") {
+    const text = listText();
+    if (!text) { toast("Nothing left to buy"); return; }
+    navigator.clipboard.writeText(text).then(() => toast("List copied"), () => {
+      openSheet(`<div class="sheet-top"><h2 id="sheetTitle">Copy your list</h2><button class="close" data-close aria-label="Close">×</button></div><p style="margin:0;color:var(--muted)">Select all and copy.</p><textarea id="copyBox" rows="18" readonly>${esc(text)}</textarea>`);
+      $("#copyBox").select();
+    });
+  }
+});
+document.addEventListener("change", e => {
+  const k = e.target.dataset && e.target.dataset.check;
+  if (k) { if (e.target.checked) state.checked[k] = true; else delete state.checked[k]; changed(); }
+});
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  if (e.target.id === "extraForm") {
+    const v = $("#extraItem").value.trim(); if (!v) return;
+    if (!state.extras.includes(v)) state.extras.push(v);
+    $("#extraItem").value = ""; changed();
+  } else if (e.target.id === "recipeForm") {
+    const lines = id => $(id).value.split("\n").map(s => s.trim()).filter(Boolean);
+    const r = {
+      id: "c" + Date.now().toString(36), custom: true, name: $("#nr-name").value.trim(), meal: $("#nr-meal").value,
+      time: Math.max(1, +$("#nr-time").value || 20), servings: Math.max(1, +$("#nr-serv").value || 2), cost: Math.max(0, +$("#nr-cost").value || 0),
+      tags: [], blurb: "", ing: lines("#nr-ing").map(parseIngredient), steps: lines("#nr-steps"),
+    };
+    state.custom.push(r); state.saved.push(r.id);
+    closeSheet(); toast("Recipe saved"); changed(); openRecipe(r.id);
+  }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#scrim").hidden) closeSheet(); });
+$("#q").addEventListener("input", e => { ui.q = e.target.value.trim(); renderRecipes(); });
+
+try { const t = localStorage.getItem("dorm-kitchen-tab"); if (t) setTab(t); } catch (e) {}
+renderAll();
+initStorage();
+</script>
+
+</body>
+</html>

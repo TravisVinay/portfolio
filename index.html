@@ -217,6 +217,7 @@ dialog.detail::backdrop { background: rgba(5, 3, 2, 0.85); }
     <div class="brand"><svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#cog"/></svg><span><b>Travis Vinay</b> // archive</span></div>
     <nav class="nav" aria-label="Sections">
       <a href="#artifacts">Projects</a>
+      <a href="#labors">Extra Labors</a>
       <a href="#about">About</a>
       <a href="https://github.com/TravisVinay/portfolio" target="_blank" rel="noopener">GitHub ↗</a>
     </nav>
@@ -234,6 +235,7 @@ dialog.detail::backdrop { background: rgba(5, 3, 2, 0.85); }
       <span>relics <b id="r-total">0</b></span>
       <span>sanctified <b id="r-online">0</b></span>
       <span>dormant <b id="r-pending">0</b></span>
+      <span>labors <b id="r-labors">0</b></span>
       <span class="cursor" aria-hidden="true"></span>
     </div>
   </section>
@@ -244,6 +246,14 @@ dialog.detail::backdrop { background: rgba(5, 3, 2, 0.85); }
       <p class="hint">Select a relic for details</p>
     </div>
     <div class="bays" id="bays"></div>
+  </section>
+
+  <section class="section" id="labors" aria-labelledby="labors-title">
+    <div class="section-head">
+      <h2 id="labors-title">Extra Labors</h2>
+      <p class="hint">Side projects built outside class</p>
+    </div>
+    <div class="bays" id="labor-bays"></div>
   </section>
 
   <section class="section" id="about" aria-labelledby="about-title">
@@ -384,18 +394,64 @@ var ARTIFACTS = [
   }
 ];
 
+/* Extra Labors: side projects, shown in their own section below Projects. Same fields as above. */
+var EXTRAS = [
+  {
+    id: '1',
+    title: 'Lairkeeper',
+    status: 'pending',
+    type: 'Game (playtest build)',
+    tools: 'Claude Code, Godot 4.7, GDScript',
+    date: '2026-11-10 (v0.9.3)',
+    github: 'https://github.com/TravisVinay/Lairkeeper',
+    summary: 'A turn-based roguelike where you play the monster. Build your dungeon by day, then fight the heroes it attracts by night.',
+    what: 'Lairkeeper flips the usual dungeon crawler: you are the monster defending the lair. By day you build a grid of rooms that grows as you go, place the entrance and your throne room, lay traps, recruit minions and buy gear. By night, heroes drawn by your infamy come in, and you fight them turn by turn on the map you built. Every fifth night is a boss raid, and a run is won by surviving night 50. There are six monsters to play, including the Lich, the Vampire Lord, the Mimic, and a two-unit Dark Lord and Squire, plus a tutorial, rooms you unlock between runs, relics, pacts, and opt-in "Dread" modifiers for extra difficulty.',
+    how: 'It started as a single-page browser prototype made with Claude, which I ported to the Godot engine on the first day of the repository. From there I built it with Claude Code over about three weeks, from version 0.4 to 0.9.3, with each version\'s commit written as release notes. Design specs for new systems were written before the code, and playtest feedback drove changes such as clearer UI and heroes taking the first turn each night. The design changed a lot along the way: the dungeon went from multiple floors to one grid that expands. Headless simulation tests play whole runs automatically to catch problems. Art is still placeholder shapes and there is no sound yet, so it is a playtest build, not a release.',
+    learned: ''
+  },
+  {
+    id: '2',
+    title: 'Warzone Ledger',
+    status: 'online',
+    type: 'Desktop and web app',
+    tools: 'Claude, JavaScript, Electron, Firebase',
+    date: '2026-11-27 (v1.2.2)',
+    summary: 'A campaign tracker for Warhammer 40,000 Dominatus campaigns, with generated worlds, a battle log and live sync between players.',
+    what: 'Warzone Ledger runs a Warhammer 40,000 campaign using the Dominatus rules for a small group of friends. It generates planets with a painted map, sectors, locations, fleets and heroes, or takes an uploaded map. It tracks campaign phases, alliances, cards, agendas, relics and rewards, and keeps a battle log, a campaign chronicle and an end-of-campaign report. It writes in-character battle reports from built-in templates, and its rules reference gives short summaries that link to the official rules site. Players stay in sync through a free Firebase project the group owns, joined with a code, or through a shared cloud folder.',
+    how: 'I first built it as a single web page with Claude, using Claude\'s built-in shared storage. Then I turned it into a Windows desktop app with Electron and an installer. A script rebuilds the desktop version from the web page, so there is only one copy of the app to maintain, and the build stops if a replacement does not match exactly once instead of quietly producing a broken app. The desktop app reaches the computer only through a small, fixed set of functions, and online sync is tested against a fake database instead of the real service. The setup guide is written for friends who are not technical, including how to get past the Windows warning for unsigned apps.',
+    learned: ''
+  },
+  {
+    id: '3',
+    title: 'Dorm Kitchen',
+    status: 'online',
+    type: 'Web app',
+    tools: 'Claude, HTML, CSS, JavaScript',
+    date: '2026-10-19',
+    link: 'dorm-kitchen.html',
+    github: 'https://github.com/TravisVinay/portfolio/blob/main/dorm-kitchen.html',
+    summary: 'A college meal planner: cheap, easy recipes, a weekly plan with cost estimates, and a shopping list that builds itself.',
+    what: 'Dorm Kitchen helps a college student eat cheaply without much effort. It comes with 16 recipes for breakfast, lunch and dinner, most under 30 minutes and $2.50 a serving, with filters for things like under $1.50, no stove, vegetarian and meal prep. You plan the week in a grid of meals, and big-batch recipes cover several meals so you only buy for them once. The app adds up the estimated cost for the week and per meal, then turns the plan into a shopping list grouped by store section, with quantities combined and a checklist for the trip. You can save favorites, scale recipes, and add your own.',
+    how: 'I built it with Claude as a single web page with no libraries or server. It opens with a sample week so it is clear how it works, and everything is saved in the browser. When it runs inside Claude it can save to your account instead.',
+    learned: ''
+  }
+];
+
 (function () {
   var grid = document.getElementById('bays');
+  var laborGrid = document.getElementById('labor-bays');
+  ARTIFACTS.forEach(function (a) { a.slotName = 'Relic ' + a.id; });
+  EXTRAS.forEach(function (a) { a.slotName = 'Extra Labor ' + a.id; });
   var dlg = document.getElementById('detail');
   var TODO = 'Data-slate incomplete. Details will be added when this project is finished.';
 
   function statusText(s) { return s === 'online' ? 'Sanctified' : 'Dormant'; }
 
-  function renderCards() {
-    grid.innerHTML = '';
-    ARTIFACTS.forEach(function (a, i) {
+  function renderCards(list, target, featureFirst) {
+    target.innerHTML = '';
+    list.forEach(function (a, i) {
       var cell = document.createElement('div');
-      cell.className = 'bay' + (i === 0 ? ' featured' : '');
+      cell.className = 'bay' + (featureFirst && i === 0 ? ' featured' : '');
 
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -406,7 +462,7 @@ var ARTIFACTS = [
       top.className = 'bay-top';
       var slot = document.createElement('span');
       slot.className = 'slot';
-      slot.textContent = 'Relic ' + a.id;
+      slot.textContent = a.slotName;
       var chip = document.createElement('span');
       chip.className = 'chip' + (a.status === 'online' ? ' online' : '');
       chip.textContent = statusText(a.status);
@@ -432,7 +488,7 @@ var ARTIFACTS = [
       btn.addEventListener('click', function () { openDetail(a); });
 
       cell.appendChild(btn);
-      grid.appendChild(cell);
+      target.appendChild(cell);
     });
   }
 
@@ -445,7 +501,7 @@ var ARTIFACTS = [
   }
 
   function openDetail(a) {
-    setText('d-slot', 'Relic ' + a.id);
+    setText('d-slot', a.slotName);
     var chip = document.getElementById('d-status');
     chip.textContent = statusText(a.status);
     chip.className = 'chip' + (a.status === 'online' ? ' online' : '');
@@ -480,7 +536,10 @@ var ARTIFACTS = [
   setText('r-online', String(online));
   setText('r-pending', String(ARTIFACTS.length - online));
 
-  renderCards();
+  setText('r-labors', String(EXTRAS.length));
+
+  renderCards(ARTIFACTS, grid, true);
+  renderCards(EXTRAS, laborGrid, false);
 
   /* Put your name here to show it at the top of the About section. */
   var PROFILE = { name: 'Travis Vinay' };
