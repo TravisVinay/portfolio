@@ -400,15 +400,15 @@ var EXTRAS = [
     id: '1',
     title: 'Lairkeeper',
     status: 'online',
-    type: 'Game',
+    type: 'Game (in development)',
     tools: 'Claude Code, Godot 4.7, GDScript',
     date: '2026-11-10 (v0.9.3)',
     link: 'https://borossquire.itch.io/lairkeeper',
     github: 'https://github.com/TravisVinay/Lairkeeper',
-    summary: 'A turn-based roguelike where you play the monster. Build your dungeon by day, then fight the heroes it attracts by night. Playable in the browser on itch.io.',
+    summary: 'A turn-based roguelike where you play the monster. Build your dungeon by day, then fight the heroes it attracts by night. Playable in the browser on itch.io, and still in development.',
     what: 'Lairkeeper flips the usual dungeon crawler: you are the monster defending the lair. By day you build a grid of rooms that grows as you go, place the entrance and your throne room, lay traps, recruit minions and buy gear. By night, heroes drawn by your infamy come in, and you fight them turn by turn on the map you built. Every fifth night is a boss raid, and a run is won by surviving night 50. There are six monsters to play, including the Lich, the Vampire Lord, the Mimic, and a two-unit Dark Lord and Squire, plus a tutorial, rooms you unlock between runs, relics, pacts, and opt-in "Dread" modifiers for extra difficulty.',
-    how: 'It started as a single-page browser prototype made with Claude, which I ported to the Godot engine on the first day of the repository. From there I built it with Claude Code over about three weeks, from version 0.4 to 0.9.3, with each version\'s commit written as release notes. Design specs for new systems were written before the code, and playtest feedback drove changes such as clearer UI and heroes taking the first turn each night. The design changed a lot along the way: the dungeon went from multiple floors to one grid that expands. Headless simulation tests play whole runs automatically to catch problems. It is published on itch.io, where it can be played in the browser or downloaded for Windows. The art is still simple shapes drawn in code and there is no sound yet, which are the next things to add.',
-    learned: ''
+    how: 'It started as a single-page browser prototype made with Claude, which I ported to the Godot engine on the first day of the repository. From there I built it with Claude Code over about three weeks, from version 0.4 to 0.9.3, with each version\'s commit written as release notes. Design specs for new systems were written before the code, and playtest feedback drove changes such as clearer UI and heroes taking the first turn each night. The design changed a lot along the way: the dungeon went from multiple floors to one grid that expands. Headless simulation tests play whole runs automatically to catch problems. It is published on itch.io, where it can be played in the browser or downloaded for Windows. Lairkeeper is still being developed: the art is still simple shapes drawn in code and there is no sound yet, which are the next things to add, and new rooms and features are planned.',
+    learned: 'Starting with a quick browser prototype let me find out whether the idea was fun before committing to a real engine. Moving to Godot taught me how a game is organized into scenes and scripts, and having Claude Code write tests that play whole runs on their own meant I could change rules and balance without breaking things I could not see. Playtesting changed more than I expected: ideas I was sure about, like a dungeon with several floors, got cut because a simpler grid that grows played better.'
   },
   {
     id: '2',
@@ -422,7 +422,7 @@ var EXTRAS = [
     summary: 'A campaign tracker for Warhammer 40,000 Dominatus campaigns, with generated worlds, a battle log and live sync between players.',
     what: 'Warzone Ledger runs a Warhammer 40,000 campaign using the Dominatus rules for a small group of friends. It generates planets with a painted map, sectors, locations, fleets and heroes, or takes an uploaded map. It tracks campaign phases, alliances, cards, agendas, relics and rewards, and keeps a battle log, a campaign chronicle and an end-of-campaign report. It writes in-character battle reports from built-in templates, and its rules reference gives short summaries that link to the official rules site. Players stay in sync through a free Firebase project the group owns, joined with a code, or through a shared cloud folder.',
     how: 'I first built it as a single web page with Claude, using Claude\'s built-in shared storage. Then I turned it into a Windows desktop app with Electron and an installer. A script rebuilds the desktop version from the web page, so there is only one copy of the app to maintain, and the build stops if a replacement does not match exactly once instead of quietly producing a broken app. The desktop app reaches the computer only through a small, fixed set of functions, and online sync is tested against a fake database instead of the real service. The setup guide is written for friends who are not technical, including how to get past the Windows warning for unsigned apps. The launch button opens the web version, which saves campaigns in your browser; sharing with a group needs the desktop app.',
-    learned: ''
+    learned: 'Building something for friends to use, not just for me, changed what mattered: clear setup steps, messages a non-programmer can act on, and syncing that works without anyone running a server. I learned to keep one source of truth, so the web version and the desktop app never drift apart, and to make a build fail loudly instead of quietly producing something broken. Wrapping a web page in Electron also showed me how to limit what a page is allowed to do on someone else\u2019s computer.'
   },
   {
     id: '3',
@@ -436,7 +436,7 @@ var EXTRAS = [
     summary: 'A college meal planner: cheap, easy recipes, a weekly plan with cost estimates, and a shopping list that builds itself.',
     what: 'Dorm Kitchen helps a college student eat cheaply without much effort. It comes with 16 recipes for breakfast, lunch and dinner, most under 30 minutes and $2.50 a serving, with filters for things like under $1.50, no stove, vegetarian and meal prep. You plan the week in a grid of meals, and big-batch recipes cover several meals so you only buy for them once. The app adds up the estimated cost for the week and per meal, then turns the plan into a shopping list grouped by store section, with quantities combined and a checklist for the trip. You can save favorites, scale recipes, and add your own.',
     how: 'I built it with Claude as a single web page with no libraries or server. It opens with a sample week so it is clear how it works, and everything is saved in the browser. When it runs inside Claude it can save to your account instead.',
-    learned: ''
+    learned: 'Small, focused tools can be the most useful ones. The hard part was not the recipes but the logic underneath them: adding up ingredients across the week, handling big-batch meals that cover several slots, and grouping the list by store section. Opening with a sample week instead of an empty screen made the app much easier to understand at first glance.'
   }
 ];
 
