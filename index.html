@@ -314,6 +314,7 @@ dialog.detail::backdrop { background: rgba(5, 3, 2, 0.85); }
     <div class="actions" id="d-actions">
       <a class="launch" id="d-launch" href="#" hidden>Awaken machine spirit →</a>
       <a class="source" id="d-github" href="#" target="_blank" rel="noopener" hidden>Source on GitHub ↗</a>
+      <a class="source" id="d-video" href="#" target="_blank" rel="noopener" hidden>Watch the demo ▶</a>
     </div>
     <div class="d-sec"><h4>What it is</h4><p id="d-what"></p></div>
     <div class="d-sec"><h4>How it was made</h4><p id="d-how"></p></div>
@@ -322,7 +323,7 @@ dialog.detail::backdrop { background: rgba(5, 3, 2, 0.85); }
 </dialog>
 
 <script>
-/* To add or update a project, edit this list. Set status to "online" when it is finished, add link to show a launch button, and add github to show a "Source on GitHub" button. */
+/* To add or update a project, edit this list. Set status to "online" when it is finished, add link to show a launch button, and add github to show a "Source on GitHub" button, and add video to show a "Watch the demo" button. */
 var ARTIFACTS = [
   {
     id: '01',
@@ -388,6 +389,7 @@ var ARTIFACTS = [
     date: '2026-12-13',
     link: 'https://pet-track.vercel.app',
     github: 'https://github.com/TravisVinay/PetTrack',
+    video: 'https://github.com/TravisVinay/PetTrack/blob/main/demo/pettrack-demo.mp4',
     summary: 'A shared pet-care tracker for households, finished and live: one-tap logs for feeding, walks and baths, medication schedules, vet appointments, reminders, and a symptom check that tells you how urgently your pet needs a vet.',
     what: 'PetTrack is my five-week moonshot project. Everyone who looks after a pet (roommates, family, a pet sitter) shares one household, so when someone taps "Fed", everyone else sees it right away. A Today view shows what has been done and what is left, and each pet has its medications, doses, vet appointments, a history and weight chart, and reminders sent as push notifications. The "Something\'s wrong?" check starts with emergency signs, such as trouble breathing or a cat straining to pee, and goes straight to a "call your vet now" screen. For everything else it asks guided follow-up questions and uses fixed rules to pick one of four urgency levels. It is built so that it may over-warn but never under-warn, and it works offline. It installs on a phone from the browser, with no app store.',
     how: 'I built it with Claude Code as an installable web app using React, TypeScript and Supabase for accounts, the database and live sync, deployed on Vercel. I planned it as small tasks, each a file with a goal and a "done when" checklist, and worked through them with custom slash commands: /next-task picks up the next ready task, and /finish-task runs the tests, marks it done and commits. All 28 tasks are done, including stretch goals for reminders, a history and weight chart, and push notifications. The plan first used the Claude API for symptom advice, but I switched to fixed rules because they are predictable, testable one by one, and work offline. I wrote 20 realistic triage scenarios to test it: the first run passed 18, and both failures were real safety gaps that I fixed, so it now passes all 20. Each household\u2019s data is kept private by 40 database security rules, and the app has 566 automated tests. Three or more households tested it for several days, and I added the two things they asked for most: dark mode and a photo gallery for each pet. The project is done, but there is still room to improve it: a vet reviewing the triage scenarios, better coverage for birds and reptiles, and a pet-sitter mode. I can see it growing into a real app down the line, one that people would pay for.',
@@ -523,7 +525,10 @@ var EXTRAS = [
     var source = document.getElementById('d-github');
     source.hidden = !a.github;
     if (a.github) { source.href = a.github; }
-    document.getElementById('d-actions').hidden = !a.link && !a.github;
+    var video = document.getElementById('d-video');
+    video.hidden = !a.video;
+    if (a.video) { video.href = a.video; }
+    document.getElementById('d-actions').hidden = !a.link && !a.github && !a.video;
     dlg.scrollTop = 0;
     if (typeof dlg.showModal === 'function') { dlg.showModal(); } else { dlg.setAttribute('open', ''); }
   }
