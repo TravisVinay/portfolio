@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quarter Reflection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Share+Tech+Mono&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root {
+  --bg: #0d0907;
+  --panel: #17100c;
+  --line: #3d2b1d;
+  --text: #e6d9c3;
+  --muted: #a8937a;
+  --brass: #d4a548;
+  --red: #b3261e;
+  --green: #8fdc6a;
+  --font-display: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  --font-body: 'Spectral', Georgia, 'Times New Roman', serif;
+  --font-mono: 'Share Tech Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { font-family: var(--font-body); font-size: 18px; line-height: 1.7; }
+.back-bar { height: 36px; display: flex; align-items: center; padding: 0 16px; background: var(--bg); border-bottom: 1px solid var(--brass); font: 14px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; }
+.back-bar a { color: var(--brass); text-decoration: none; padding: 6px 0; }
+.back-bar a:hover { color: var(--text); }
+.back-bar a:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+main { max-width: 720px; margin: 0 auto; padding: 48px 16px 80px; }
+.eyebrow { font-family: var(--font-mono); font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.9rem, 5vw, 2.6rem); letter-spacing: .04em; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+.byline { font-family: var(--font-mono); font-size: 14px; color: var(--muted); margin: 0 0 32px; padding-bottom: 20px; border-bottom: 1px solid var(--brass); }
+h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; letter-spacing: .06em; color: var(--brass); margin: 40px 0 12px; }
+p { margin: 0 0 18px; }
+em { color: var(--text); }
+code { font-family: var(--font-mono); font-size: .9em; color: var(--green); }
+</style>
+</head>
+<body>
+<nav class="back-bar" aria-label="Portfolio"><a href="index.html">← Back to portfolio</a></nav>
+<main>
+  <p class="eyebrow">Extra Labor 4 · End of quarter</p>
+  <h1>A Quarter of Building with Claude</h1>
+  <p class="byline">Travis Vinay · Drawn from my weekly 490 log and my TeachBack task journal</p>
+
+  <p>I came into this course having used Claude for about a year, so the first week did not push me much. I built this portfolio by running my ideas through Claude, deployed it, and moved on. My only real complaint was a small one: when I wanted to change a single sentence on the site, I had to prompt the AI to do it, which felt like a waste of tokens for something I could type myself. Looking back, that complaint was the first hint of what I learned over the whole quarter. The skill is not getting the AI to do everything. It is knowing which parts to hand it and which parts to keep.</p>
+
+  <h2>How my use changed</h2>
+
+  <p>In week two I built the Fantasy Map Maker. At first I was specific, describing the features and ideas I wanted one at a time. Once I had Claude Pro, I tried something different: I moved the project over and told it something like "just make the improvements you see fit." It kept adding things I had not even thought of. To check whether the maps really looked good, I asked it to recreate Westeros and King's Landing, and it did. That was the week Claude went from a tool I directed to something closer to a collaborator I could let run.</p>
+
+  <p>Week three was the Claude Code skill assignment. Honestly, it did not take most of my time; I rushed it partly so I could start Lairkeeper, a game idea I had wanted to make for a long time. What stuck with me is how hard it was to pick something, because most of what I wanted to build did not need AI inside it. The skills I made, <code>/study-guide</code> and <code>/quiz-me</code>, turned out useful anyway, and I later packaged them as a plugin that anyone can install.</p>
+
+  <p>Weeks four and five were TeachBack, the team project. Once the GitHub issues were written, the workflow was almost mechanical: <code>/start-task</code>, let Claude build it, review it, finish it. It was oddly easy. At one point I had VS Code on my second monitor working through tasks while I played a game on the other, and I wrote in my journal that it felt like I was not doing much, since we were not really supposed to edit code ourselves. My TeachBack task journal tells a more complicated story, though. My job was managing the frontend and verifying checks, and the real work was in the review: learning that a disabled button does not stop two submits fired at the same moment, that a cancelled request can still come back late and update a page, and that a regression test only counts once you have seen it fail without the fix. Claude wrote the code, but I had to understand it well enough to know whether to believe it.</p>
+
+  <p>The moonshot, PetTrack, is where it came together. The hardest part was deciding what to build. I brainstormed with Claude based on things I liked, then chose something that would actually help people: a shared pet-care tracker with a symptom check. Compared to TeachBack, the difference was huge. TeachBack was not my idea and there was never a clear picture of what we were building, so typing <code>/next-task</code> did not feel special. With PetTrack I had the image in my head, and that is what made delegating to the AI work. I planned the project as small tasks, wrote custom commands to move through them, and by week nine had everything done except user testing and the final write-up.</p>
+
+  <h2>What I learned to trust it for</h2>
+
+  <p>I trust Claude to turn a clear plan into working code quickly, especially when the work is split into tasks with a "done when" checklist. I trust it to suggest improvements I would not have thought of, like it did with the map maker. I trust it with the parts of a project that are tedious but important: tests, accessibility passes, setup instructions, and checking work against a list. When I packaged my skills as a plugin, the validation step caught a real bug in my <code>/study-guide</code> file that I would never have noticed on my own. And because I wrote a journal entry for every TeachBack task, including what I learned, I came away understanding React and testing better than when I started, instead of just having code that works.</p>
+
+  <h2>What I learned not to trust it for</h2>
+
+  <p>I learned not to hand over the vision. When I did not know what I wanted, as on TeachBack, the AI did not fill that gap. It just produced more tasks.</p>
+
+  <p>I learned not to trust it with judgment calls where being wrong is dangerous. PetTrack's first plan used the Claude API to give urgency advice about sick pets. Partway through, I replaced it with fixed rules and follow-up questions, because rules are predictable, can be tested one at a time, and work offline. When I wrote 20 test scenarios, the first run caught two real safety gaps: a male cat straining in the litter box and a rabbit that had stopped eating were both rated less urgent than they should have been. Sounding confident is not the same as being right, and for anything where a mistake could hurt someone, I want behavior I can test.</p>
+
+  <p>I also learned not to treat "it was easy" as "I understand it." When everything passes, it is tempting to stop looking, but the checks are only worth something if a person actually reads them. And for small things, like changing one sentence, I just do it myself.</p>
+
+  <p>Finally, I am still learning the parts the AI handled for me. In week eight I wrote that my main question was how databases and web hosting actually work, because Claude set up the database and hosting for PetTrack and I want to be able to do that on my own. That is next on my list.</p>
+
+  <h2>What I would tell a student starting next quarter</h2>
+
+  <p>Know what you want before you start prompting. The clearer the picture in your head, the more the AI can do for you, and the less you end up with a pile of features you did not ask for. Write your plan as small tasks, each with a clear "done when," and let the AI work through them, but read what it produces. Make it prove things: ask for tests, and make sure they fail before the fix. Do not let AI make decisions where being wrong could hurt someone unless you can test every case. Keep your journal as you go instead of filling it in later; mine is the only reason I can see how much my use changed. And use the time you save well. The tasks will go faster than you expect, so spend that time deciding what is worth building.</p>
+</main>
+</body>
+</html>
